@@ -16,6 +16,11 @@ class PostForm(forms.ModelForm):
         }
 
 
+class PostEditForm(PostForm):
+    class Meta(PostForm.Meta):
+        fields = (*PostForm.Meta.fields, 'is_author_published')
+
+
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment

@@ -8,15 +8,14 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from core.constants import POSTS_BY_PAGE
 
-from .forms import CommentForm, PostForm, ProfileForm
+from .forms import CommentForm, PostEditForm, PostForm, ProfileForm
 from .models import Category, Comment, Post
 
 
 def published_posts():
-    return Q(
-        is_published=True,
-        pub_date__lte=now(),
-        category__is_published=True,
+    return (
+        Q(is_published=True, is_author_published=True, pub_date__lte=now())
+        & (Q(category__isnull=True) | Q(category__is_published=True))
     )
 
 
@@ -24,7 +23,7 @@ def paginate_posts(request, posts):
     posts = (
         posts.select_related('author', 'category', 'location')
         .annotate(comment_count=Count('comments'))
-        .order_by('-pub_date', '-pk')
+        .order_by(*Post._meta.ordering)
     )
     return Paginator(posts, POSTS_BY_PAGE).get_page(request.GET.get('page'))
 
@@ -112,35 +111,29 @@ def create_post(request):
 
 @login_required
 @require_http_methods(['GET', 'HEAD', 'POST'])
-def edit_post(request, post_id):
-    post = get_object_or_404(Post, pk=post_id)
-    if post.author_id != request.user.pk:
-        return redirect('blog:post_detail', post_id=post_id)
-    form = PostForm(
-        request.POST if request.method == 'POST' else None,
-        request.FILES if request.method == 'POST' else None,
-        instance=post,
-    )
-    if form.is_valid():
-        form.save()
-        return redirect('blog:post_detail', post_id=post_id)
-    return render(request, 'blog/create.html', {'form': form})
-
-
-@login_required
-@require_http_methods(['GET', 'HEAD', 'POST'])
-def delete_post(request, post_id):
+def manage_post(request, post_id, *, delete=False):
     post = get_object_or_404(
         Post.objects.select_related('location'), pk=post_id
     )
     if post.author_id != request.user.pk:
         return redirect('blog:post_detail', post_id=post_id)
-    if request.method == 'POST':
-        post.delete()
-        return redirect('blog:profile', username=request.user.username)
-    return render(request, 'blog/create.html', {
-        'form': PostForm(instance=post),
-    })
+    if delete:
+        if request.method == 'POST':
+            post.delete()
+            return redirect('blog:profile', username=request.user.username)
+        return render(request, 'blog/create.html', {
+            'form': PostForm(instance=post),
+        })
+    form = PostEditForm(
+        request.POST if request.method == 'POST' else None,
+        request.FILES if request.method == 'POST' else None,
+        instance=post,
+    )
+    if form.is_valid():
+        post = form.save(commit=False)
+        post.save(update_fields=form.fields)
+        return redirect('blog:post_detail', post_id=post_id)
+    return render(request, 'blog/create.html', {'form': form})
 
 
 @login_required
@@ -159,11 +152,16 @@ def add_comment(request, post_id):
 
 @login_required
 @require_http_methods(['GET', 'HEAD', 'POST'])
-def edit_comment(request, post_id, comment_id):
+def manage_comment(request, post_id, comment_id, *, delete=False):
     post = visible_post_or_404(request.user, post_id)
     comment = get_object_or_404(post.comments, pk=comment_id)
     if comment.author_id != request.user.pk:
         return redirect('blog:post_detail', post_id=post_id)
+    if delete:
+        if request.method == 'POST':
+            comment.delete()
+            return redirect('blog:post_detail', post_id=post_id)
+        return render(request, 'blog/comment.html', {'comment': comment})
     form = CommentForm(
         request.POST if request.method == 'POST' else None,
         instance=comment,
@@ -175,16 +173,3 @@ def edit_comment(request, post_id, comment_id):
         'form': form,
         'comment': comment,
     })
-
-
-@login_required
-@require_http_methods(['GET', 'HEAD', 'POST'])
-def delete_comment(request, post_id, comment_id):
-    post = visible_post_or_404(request.user, post_id)
-    comment = get_object_or_404(post.comments, pk=comment_id)
-    if comment.author_id != request.user.pk:
-        return redirect('blog:post_detail', post_id=post_id)
-    if request.method == 'POST':
-        comment.delete()
-        return redirect('blog:post_detail', post_id=post_id)
-    return render(request, 'blog/comment.html', {'comment': comment})

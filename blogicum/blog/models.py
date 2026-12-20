@@ -60,6 +60,11 @@ class Post(PublishedAndCreatedAt):
     image = models.ImageField(
         'Изображение', upload_to='posts/', blank=True
     )
+    is_author_published = models.BooleanField(
+        'Опубликовано автором',
+        default=True,
+        help_text='Снимите галочку, чтобы скрыть публикацию от читателей.',
+    )
     pub_date = models.DateTimeField(
         'Дата и время публикации',
         # Надо исправить:
@@ -88,9 +93,7 @@ class Post(PublishedAndCreatedAt):
         verbose_name='Местоположение'
     )
     category = models.ForeignKey(
-        # Надо исправить:
-        # По ТЗ тут blank=True не нужен.
-        Category, null=True,
+        Category, blank=True, null=True,
         on_delete=models.SET_NULL,
         verbose_name='Категория'
     )
@@ -127,7 +130,7 @@ class Comment(models.Model):
     created_at = models.DateTimeField('Добавлено', auto_now_add=True)
 
     class Meta:
-        ordering = ('created_at', 'pk')
+        ordering = ('created_at',)
         verbose_name = 'комментарий'
         verbose_name_plural = 'Комментарии'
 
