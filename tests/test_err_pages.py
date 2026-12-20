@@ -103,7 +103,6 @@ def test_custom_err_handlers(client, user_client):
             " шаблон `pages/{fname}`"
         )
 
-    # test template for 404
     debug = settings.DEBUG
     settings.DEBUG = False
 

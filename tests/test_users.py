@@ -201,7 +201,6 @@ def try_get_profile_manage_urls(
     if len(diff_urls) != 2:
         raise ManageProfileLinksException
 
-    # swap variables if needed
     edit_url, change_pwd_url = diff_urls
     change_pwd_marker = "/auth/password_change/"
     if change_pwd_marker in edit_url:

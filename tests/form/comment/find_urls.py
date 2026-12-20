@@ -16,18 +16,10 @@ def find_edit_and_delete_urls(
         urls_start_with: KeyVal,
         user_client: django.test.Client,
 ) -> Tuple[KeyVal, KeyVal]:
-    """Looks up two links in the post_page_response's content.
-    The links must be found between two adjacent comments to the post.
-    The link that leads to a page with a form in its template's context
-    is the one for editing the comment,
-    the other one, therefore, is for its deletion.
-    !!! Make sure each comment text in unique on the page.
-    """
 
     post_page_content = post_page_response.content.decode("utf-8")
     assert len(adapted_comments) >= 2
 
-    # Get info about html between two consecutive comments
     pattern = re.compile(
         rf"{adapted_comments[0].text}([\w\W]*?){adapted_comments[1].text}"
     )
@@ -59,8 +51,6 @@ def find_edit_and_delete_urls(
             f" {urls_start_with.key}"
         )
 
-    # We have two links. Which one of them is the edit link,
-    # and which - the delete link? Edit link must lead to a form.
 
     edit_link, del_link = comment_links[0], comment_links[1]
 
@@ -90,17 +80,12 @@ def find_edit_and_delete_urls(
         " возвращает один и тот же статус и не удаляет комментарий."
     )
 
-    # Make sure GET requests to urls in `comment_links`
-    # do not delete the comment (comment & delete are GET-idempotent):
     assert assert_comment_links_return_same_get_status(comment_links), (
         "Убедитесь, что GET-запрос к страницам удаления и редактирования"
         " комментария не удаляет комментарий."
     )
 
     if get_page_context_form(user_client, comment_links[0].get("href")).key:
-        # Старая конструкция. Нуждна была, чтобы определить порядок ссылок и
-        # отличить ссылку на удаление от ссылки на редактирование.
-        # Сейчас проверяется, что в шаблоне не изменялся порядок ссылок.
         pass
     elif get_page_context_form(user_client, comment_links[1].get("href")).key:
         edit_link, del_link = del_link, edit_link

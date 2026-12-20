@@ -90,12 +90,10 @@ class BaseFormTester(BaseTester):
 
         soup = bs4.BeautifulSoup(response.content, features="html.parser")
 
-        # Все формы на странице
         forms = soup.find_all("form")
         if not forms:
             raise FormTagMissingException()
 
-        # Фильтруем, все кроме logout-формы
         candidates = []
         for f in forms:
             if (
@@ -168,7 +166,7 @@ class BaseFormTester(BaseTester):
     def get_redirect_to_page_repr(self, redirect_to_page) -> str:
         if isinstance(redirect_to_page, str):
             redirect_to_page_repr = redirect_to_page
-        elif isinstance(redirect_to_page, tuple):  # expected TitledUrlRepr
+        elif isinstance(redirect_to_page, tuple):
             (
                 redirect_pattern,
                 redirect_repr,
@@ -333,7 +331,6 @@ class BaseFormTester(BaseTester):
                 == response.wsgi_request.user
             ), self.wrong_author_assertion_msg
 
-        # noinspection PyUnboundLocalVariable
         return response, created_items
 
     @staticmethod
@@ -347,12 +344,10 @@ class BaseFormTester(BaseTester):
         form = Form(instance=item)
         form_data = form.initial
 
-        # update from kwargs
         model_adapter = ModelAdapter(item.__class__)
         for k, v in update_form_data.items():
             form_data.update({getattr(model_adapter, k).field.name: v})
 
-        # replace related objects with their ids for future validation
         form_data = {
             k: v.id if isinstance(v, Model) else v
             for k, v in form_data.items()
@@ -488,7 +483,7 @@ class SubmitTester(ABC):
             assert hasattr(response, "redirect_chain") and getattr(
                 response, "redirect_chain"
             ), err_msg
-            if isinstance(assert_redirect, tuple):  # expected TitledUrlRepr
+            if isinstance(assert_redirect, tuple):
                 (
                     redirect_pattern,
                     redirect_repr,

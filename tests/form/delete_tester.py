@@ -49,7 +49,7 @@ class DeleteTester(BaseTester):
     def get_redirect_to_page_repr(self, redirect_to_page):
         if isinstance(redirect_to_page, str):
             redirect_to_page_repr = redirect_to_page
-        elif isinstance(redirect_to_page, tuple):  # expected TitledUrlRepr
+        elif isinstance(redirect_to_page, tuple):
             (
                 redirect_pattern,
                 redirect_repr,

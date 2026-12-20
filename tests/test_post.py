@@ -100,7 +100,6 @@ def test_post(
         user_client,
     )
 
-    # checking images are visible on post creation
     created_content = response_on_created.content.decode('utf-8')
     img_count = created_content.count('<img')
     expected_img_count = main_content_tester.n_or_page_size(len(created_items))
@@ -211,7 +210,6 @@ def test_post(
         get_get_response_safely(client, url=url, err_msg=err_msg,
                                 expected_status=expected_status)
 
-    # Checking unpublished post
 
     detail_post_adapter = PostModelAdapter(created_items[0])
 

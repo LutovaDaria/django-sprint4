@@ -15,13 +15,6 @@ def find_edit_and_delete_urls(
     post_page_response: HttpResponse,
     urls_start_with: KeyVal,
 ) -> Tuple[KeyVal, KeyVal]:
-    """Looks up two links in the post_page_response's content.
-    The links must be found between the post's text and the first
-    comment to the post.
-    The one with the word `edit` in it is for editing the post,
-    the other one, therefore, is for its deletion.
-    !!! Make posts and comments have unique texts and titles.
-    """
 
     post_page_content = post_page_response.content.decode("utf-8")
 
@@ -32,7 +25,6 @@ def find_edit_and_delete_urls(
         f" {urls_start_with.key}"
     )
 
-    # Get info about html between two consecutive posts
     displayed_post_text = post_adapter.displayed_field_name_or_value
     displayed_comment_text = comment_adapter.displayed_field_name_or_value
     pattern = re.compile(
@@ -58,8 +50,6 @@ def find_edit_and_delete_urls(
     if len(set(link.get("href") for link in post_links)) != 2:
         raise AssertionError(links_not_found_err_msg)
 
-    # We have two links. Which one of them is the edit link,
-    # and which - the delete link? Edit link must lead to a form.
 
     edit_link, del_link = post_links[0], post_links[1]
     if "edit" in edit_link.get("href"):

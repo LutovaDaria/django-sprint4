@@ -15,19 +15,6 @@ from fixtures.types import CommentModelAdapterT
 @pytest.fixture
 def CommentModelAdapter(CommentModel: type) -> CommentModelAdapterT:
     class _CommentModelAdapter(StudentModelAdapter):
-        """
-        Usage:
-        #  With class:
-        class_adapter = ModelAdapter(CommentModel)
-        class_adapter.text  # gets the TextField field
-                            # of the CommentModel class
-
-        #  With instance:
-        item_adapter = CommentAdapter(CommentModel())
-        item_adapter.text  # gets the TextField field
-                           # of the CommentModel instance
-
-        """
 
         @property
         def _access_by_name_fields(self):
@@ -72,7 +59,6 @@ def CommentModelAdapter(CommentModel: type) -> CommentModelAdapterT:
                     :COMMENT_TEXT_DISPLAY_LEN_FOR_TESTS
                 ]
 
-    # checking expected fields exist
     _comment_model_cls_adapter = _CommentModelAdapter(CommentModel)
     fields = {"text", "post", "author", "created_at"}
     for field in fields:
